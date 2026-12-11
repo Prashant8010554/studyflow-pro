@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf9f6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>StudyFlow AI — Calm Study Space & Instant Doubt Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-preset-paper" data-mobile-view="solver">
+  <!-- Dynamic Study Background Layer -->
+  <div id="bg-layer" class="bg-layer" aria-hidden="true"></div>
+  <div id="bg-overlay" class="bg-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal Distraction-Free Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">StudyFlow</span>
+        <span class="brand-badge">Calm AI</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="level-pill-wrap">
+        <label for="student-level" class="sr-only">Student Level or Exam Track</label>
+        <select id="student-level" class="level-select" title="Choose your class or exam track">
+          <optgroup label="School (Jr. KG – 12th)">
+            <option value="jr-kg">Jr. KG &amp; Primary (Ages 4–10)</option>
+            <option value="middle-school">Middle School (Grades 6–8)</option>
+            <option value="10th-board" selected>10th Board (CBSE / ICSE / State)</option>
+            <option value="12th-board">12th Board (Science / Commerce / Arts)</option>
+          </optgroup>
+          <optgroup label="Entrance &amp; Competitive Exams">
+            <option value="iit-jee">IIT-JEE (Mains &amp; Advanced)</option>
+            <option value="neet-mbbs">NEET / MBBS Medical Prep</option>
+            <option value="iti-diploma">ITI / Technical &amp; Diploma</option>
+          </optgroup>
+          <optgroup label="Graduate &amp; Tech">
+            <option value="cybersecurity">Cybersecurity &amp; Ethical Hacking</option>
+            <option value="engineering-grad">Engineering / B.Tech / BCA</option>
+            <option value="graduate-general">Graduate / University / Other</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-zen-mode" class="icon-btn" title="Focus / Zen Mode (hide side panels)" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+        </svg>
+        <span class="btn-label">Focus Mode</span>
+      </button>
+
+      <button id="btn-open-bg" class="icon-btn" title="Study Backgrounds &amp; Custom Wallpaper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <span class="btn-label">Background</span>
+      </button>
+
+      <button id="btn-open-theme" class="icon-btn" title="Change App Theme &amp; Accent Color">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
+        <span class="btn-label">Theme</span>
+      </button>
+
+      <button id="btn-open-settings" class="icon-btn" title="Gemini AI Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+        </svg>
+        <span id="ai-status-dot" class="status-dot" aria-hidden="true"></span>
+        <span class="btn-label">Gemini AI</span>
+      </button>
+
+      <button id="btn-open-plans" class="icon-btn pro-pill-btn" title="₹1 7-Day Offer &amp; ₹50/mo Pro">
+        <span class="pro-star">★</span>
+        <span id="plans-btn-label" class="btn-label">₹1 Offer</span>
+      </button>
+
+      <button id="btn-open-auth" class="icon-btn auth-pill-btn" title="Sign in with OTP or Gmail">
+        <span id="auth-avatar-dot" class="auth-avatar-dot">→</span>
+        <span id="auth-btn-label" class="btn-label">Sign In</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace" id="workspace">
+    <!-- Left / Primary Column: Simple AI Problem Solver -->
+    <section class="panel solver-panel" aria-label="AI Study Solver">
+      <div class="solver-header">
+        <div>
+          <h1 class="solver-title">Ask Any Study Question</h1>
+          <p class="solver-subtitle" id="level-hint">Tailored for <strong>10th Board</strong> — clear step-by-step explanations without distractions.</p>
+        </div>
+        <button id="btn-clear-chat" class="ghost-btn" title="Start a fresh problem">New Doubt</button>
+      </div>
+
+      <!-- Quick Sample Chips (changes per selected student level) -->
+      <div class="quick-chips" id="quick-chips" aria-label="Example questions"></div>
+
+      <!-- Solution Stream -->
+      <div class="solution-feed" id="solution-feed" role="log" aria-live="polite">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M9 8h6M9 12h6"/>
+            </svg>
+          </div>
+          <h2>Type your question, equation, or topic</h2>
+          <p>Works for Jr. KG counting, 10th/12th Boards, IIT-JEE numericals, NEET/MBBS biology, ITI trades, and Cybersecurity concepts.</p>
+        </div>
+      </div>
+
+      <!-- Simple Input Box -->
+      <form id="solver-form" class="solver-input-card">
+        <div id="attachment-preview" class="attachment-preview hidden">
+          <img id="attachment-thumb" alt="Uploaded question image preview" />
+          <span id="attachment-pdf-badge" class="pdf-badge hidden">PDF</span>
+          <span id="attachment-name"></span>
+          <button type="button" id="btn-remove-attachment" class="remove-attach-btn" title="Remove attachment">&times;</button>
+        </div>
+
+        <textarea
+          id="problem-input"
+          rows="2"
+          placeholder="Paste or type your problem here... (e.g., Solve x² - 5x + 6 = 0, or upload a PDF/photo)"
+          aria-label="Enter your study problem"
+        ></textarea>
+
+        <div class="solver-input-footer">
+          <div class="input-tools">
+            <label class="upload-label" title="Attach a photo or PDF study sheet (up to 15 MB, uses Gemini AI)">
+              <input type="file" id="question-image-input" accept="image/*,application/pdf,.pdf" hidden />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+              <span>Photo / PDF</span>
+            </label>
+
+            <select id="answer-style" class="mini-select" title="Answer format">
+              <option value="step-by-step">Step-by-step</option>
+              <option value="quick">Quick Answer</option>
+              <option value="eli5">Super Simple</option>
+              <option value="exam-tips">Exam Trick &amp; Formula</option>
+            </select>
+          </div>
+
+          <button type="submit" id="btn-solve" class="primary-btn">
+            <span>Get Solution</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Column: Study Timer (Watch Dials) + Sound & YouTube Video Studio -->
+    <aside class="side-column" id="side-column" aria-label="Study Tools">
+      <!-- Study Timer & Watch Dials Card -->
+      <section class="panel timer-panel" aria-label="Study Timer">
+        <div class="panel-header">
+          <h2>Study Timer</h2>
+          <div class="dial-switcher" role="tablist" aria-label="Watch dial style">
+            <button class="dial-tab active" data-dial="analog" title="Minimal Analog Watch">Analog</button>
+            <button class="dial-tab" data-dial="chrono" title="Exam Chronograph Dial">Chrono</button>
+            <button class="dial-tab" data-dial="flip" title="Classic Flip Clock">Flip</button>
+            <button class="dial-tab" data-dial="digital" title="Clean Digital LED">Digital</button>
+            <button class="dial-tab" data-dial="halo" title="Breathing Progress Halo">Halo</button>
+          </div>
+        </div>
+
+        <!-- Watch Dial Stage -->
+        <div class="dial-stage" id="dial-stage">
+          <!-- 1. Minimal Analog Dial -->
+          <div class="watch-dial active" id="dial-analog">
+            <svg viewBox="0 0 200 200" class="watch-svg" aria-hidden="true">
+              <circle cx="100" cy="100" r="90" class="dial-face"/>
+              <circle cx="100" cy="100" r="84" class="dial-track"/>
+              <circle cx="100" cy="100" r="84" class="dial-progress" id="analog-progress-ring"/>
+              <g id="analog-ticks"></g>
+              <line x1="100" y1="100" x2="100" y2="50" class="hand-hour" id="analog-hour"/>
+              <line x1="100" y1="100" x2="100" y2="30" class="hand-minute" id="analog-minute"/>
+              <line x1="100" y1="112" x2="100" y2="24" class="hand-second" id="analog-second"/>
+              <circle cx="100" cy="100" r="4.5" class="dial-center-pin"/>
+            </svg>
+            <div class="dial-caption" id="analog-readout">25:00</div>
+          </div>
+
+          <!-- 2. Chronograph Exam Watch Dial -->
+          <div class="watch-dial" id="dial-chrono">
+            <svg viewBox="0 0 200 200" class="watch-svg" aria-hidden="true">
+              <circle cx="100" cy="100" r="92" class="chrono-bezel"/>
+              <circle cx="100" cy="100" r="82" class="dial-face"/>
+              <g id="chrono-ticks"></g>
+              <!-- Sub-dial (session progress %) -->
+              <circle cx="100" cy="134" r="22" class="chrono-subdial"/>
+              <circle cx="100" cy="134" r="18" class="chrono-sub-progress" id="chrono-sub-ring"/>
+              <text x="100" y="138" text-anchor="middle" class="chrono-sub-text" id="chrono-pct">100%</text>
+              <!-- Main sweep -->
+              <line x1="100" y1="108" x2="100" y2="26" class="hand-chrono" id="chrono-hand"/>
+              <circle cx="100" cy="100" r="5" class="dial-center-pin"/>
+              <text x="100" y="74" text-anchor="middle" class="chrono-digital" id="chrono-readout">25:00</text>
+            </svg>
+          </div>
+
+          <!-- 3. Classic Flip Clock Dial -->
+          <div class="watch-dial" id="dial-flip">
+            <div class="flip-clock">
+              <div class="flip-group">
+                <div class="flip-card" id="flip-unit-min" data-value="25">
+                  <div class="flip-half flip-top-static"><span>25</span></div>
+                  <div class="flip-half flip-bottom-static"><span>25</span></div>
+                  <div class="flip-half flip-leaf-top"><span>25</span></div>
+                  <div class="flip-half flip-leaf-bottom"><span>25</span></div>
+                  <div class="flip-divider"></div>
+                </div>
+                <div class="flip-label">MINUTES</div>
+              </div>
+              <div class="flip-colon">:</div>
+              <div class="flip-group">
+                <div class="flip-card" id="flip-unit-sec" data-value="00">
+                  <div class="flip-half flip-top-static"><span>00</span></div>
+                  <div class="flip-half flip-bottom-static"><span>00</span></div>
+                  <div class="flip-half flip-leaf-top"><span>00</span></div>
+                  <div class="flip-half flip-leaf-bottom"><span>00</span></div>
+                  <div class="flip-divider"></div>
+                </div>
+                <div class="flip-label">SECONDS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Minimal Digital Dial -->
+          <div class="watch-dial" id="dial-digital">
+            <div class="digital-display">
+              <div class="digital-mode-tag" id="timer-phase-label">FOCUS SESSION</div>
+              <div class="digital-time" id="digital-readout">25:00</div>
+              <div class="digital-bar-wrap">
+                <div class="digital-bar-fill" id="digital-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Breathing Progress Halo -->
+          <div class="watch-dial" id="dial-halo">
+            <div class="halo-wrap">
+              <svg viewBox="0 0 200 200" class="watch-svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="82" class="halo-bg"/>
+                <circle cx="100" cy="100" r="82" class="halo-ring" id="halo-ring"/>
+              </svg>
+              <div class="halo-center">
+                <span class="halo-time" id="halo-readout">25:00</span>
+                <span class="halo-sub" id="halo-sub">Stay calm &amp; steady</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Presets & Controls -->
+        <div class="timer-presets">
+          <button class="preset-chip active" data-minutes="25" data-mode="countdown">25m Focus</button>
+          <button class="preset-chip" data-minutes="50" data-mode="countdown">50m Deep</button>
+          <button class="preset-chip" data-minutes="5" data-mode="countdown">5m Break</button>
+          <button class="preset-chip" data-minutes="0" data-mode="stopwatch">Stopwatch</button>
+          <button class="preset-chip" id="btn-custom-timer" data-mode="custom">Custom</button>
+        </div>
+
+        <div id="custom-timer-row" class="custom-timer-row hidden">
+          <input type="number" id="custom-minutes-input" min="1" max="240" value="40" aria-label="Custom minutes" />
+          <span>min</span>
+          <button type="button" id="btn-apply-custom-timer" class="mini-btn">Set</button>
+        </div>
+
+        <div class="timer-controls">
+          <button id="btn-timer-toggle" class="primary-btn timer-start-btn">Start</button>
+          <button id="btn-timer-reset" class="ghost-btn">Reset</button>
+          <span class="session-pill" id="session-count" title="Completed study sessions today">0 sessions</span>
+        </div>
+      </section>
+
+      <!-- Focus Audio, Frequencies & YouTube Video Card -->
+      <section class="panel media-panel" aria-label="Study Music and Video">
+        <div class="panel-header">
+          <h2>Study Sound &amp; Video</h2>
+          <div class="media-tabs" role="tablist">
+            <button class="media-tab active" data-media-tab="sounds">Sounds</button>
+            <button class="media-tab" data-media-tab="youtube">YouTube</button>
+            <button class="media-tab" data-media-tab="spotify">Spotify</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Built-in Frequencies & Ambient Sounds (Web Audio API) -->
+        <div class="media-pane active" id="pane-sounds">
+          <div class="sound-grid" id="sound-grid">
+            <button class="sound-tile" data-sound="rain">
+              <span class="sound-title">Gentle Rain</span>
+              <span class="sound-desc">Soft rainfall</span>
+            </button>
+            <button class="sound-tile" data-sound="gamma40">
+              <span class="sound-title">40 Hz Gamma</span>
+              <span class="sound-desc">Deep focus wave</span>
+            </button>
+            <button class="sound-tile" data-sound="alpha10">
+              <span class="sound-title">10 Hz Alpha</span>
+              <span class="sound-desc">Calm memory flow</span>
+            </button>
+            <button class="sound-tile" data-sound="harmonic432">
+              <span class="sound-title">432 Hz Warm Pad</span>
+              <span class="sound-desc">Peaceful drone</span>
+            </button>
+            <button class="sound-tile" data-sound="brownnoise">
+              <span class="sound-title">Library Noise</span>
+              <span class="sound-desc">Soft brown noise</span>
+            </button>
+            <button class="sound-tile" data-sound="wind">
+              <span class="sound-title">Forest Breeze</span>
+              <span class="sound-desc">Soft wind</span>
+            </button>
+          </div>
+
+          <div class="volume-row">
+            <label for="sound-master-vol">Sound Volume</label>
+            <input type="range" id="sound-master-vol" min="0" max="100" value="45" />
+            <button id="btn-stop-all-sounds" class="ghost-btn">Mute All</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: YouTube Song / Study Video Paste + Fullscreen -->
+        <div class="media-pane" id="pane-youtube">
+          <form id="yt-form" class="yt-input-row">
+            <input
+              type="text"
+              id="yt-url-input"
+              placeholder="Paste any YouTube music or study video link..."
+              aria-label="YouTube link"
+            />
+            <button type="submit" class="mini-btn">Load</button>
+          </form>
+
+          <div class="yt-mode-row">
+            <label class="yt-mode-option">
+              <input type="radio" name="yt-mode" value="bg-music" checked />
+              <span>Background Music Mode</span>
+            </label>
+            <label class="yt-mode-option">
+              <input type="radio" name="yt-mode" value="study-video" />
+              <span>Study Video Mode</span>
+            </label>
+          </div>
+
+          <div id="yt-player-shell" class="yt-player-shell hidden">
+            <div class="yt-frame-wrap" id="yt-frame-wrap">
+              <iframe
+                id="yt-iframe"
+                title="YouTube study player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="yt-controls-bar">
+              <span class="yt-status-text" id="yt-status-text">Ready</span>
+              <div class="yt-actions">
+                <button type="button" id="btn-yt-fullscreen" class="mini-btn" title="Watch study video in Fullscreen">
+                  Fullscreen Video
+                </button>
+                <button type="button" id="btn-yt-clear" class="ghost-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="yt-tip" id="yt-tip">
+            Paste a lo-fi music link to play quietly in the background, or paste a lecture video and click <strong>Fullscreen Video</strong>.
+          </p>
+        </div>
+
+        <!-- Tab 3: Spotify Music Player & Spotify Connect -->
+        <div class="media-pane" id="pane-spotify">
+          <form id="spotify-form" class="yt-input-row">
+            <input
+              type="text"
+              id="spotify-url-input"
+              placeholder="Paste any Spotify track, playlist, or album link..."
+              aria-label="Spotify link"
+            />
+            <button type="submit" class="mini-btn">Load</button>
+          </form>
+
+          <div id="spotify-player-shell" class="spotify-player-shell hidden">
+            <iframe
+              id="spotify-iframe"
+              title="Spotify study player"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            ></iframe>
+            <div class="yt-controls-bar">
+              <span class="yt-status-text" id="spotify-status-text">Spotify Ready</span>
+              <div class="yt-actions">
+                <button type="button" id="btn-spotify-save" class="mini-btn">Save</button>
+                <button type="button" id="btn-spotify-clear" class="ghost-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spotify-saved-section">
+            <div class="spotify-subhead">Saved Study Playlists</div>
+            <div id="spotify-saved-list" class="quick-chips"></div>
+          </div>
+
+          <details class="spotify-connect-box">
+            <summary>Connect Your Spotify Account (Optional)</summary>
+            <p class="spotify-connect-desc" id="spotify-connect-status">
+              Not connected. Paste any Spotify link above, or connect your Spotify account below.
+            </p>
+            <div class="spotify-oauth-row">
+              <input type="text" id="spotify-client-id" placeholder="Spotify App Client ID (from developer.spotify.com)" aria-label="Spotify App Client ID" />
+              <button type="button" id="btn-spotify-oauth" class="mini-btn spotify-green-btn">Connect Spotify</button>
+              <button type="button" id="btn-spotify-disconnect" class="ghost-btn hidden">Disconnect</button>
+            </div>
+            <div id="spotify-connect-controls" class="spotify-connect-controls hidden">
+              <button type="button" class="mini-btn" data-spotify-cmd="prev">Prev</button>
+              <button type="button" class="mini-btn" data-spotify-cmd="play">Play</button>
+              <button type="button" class="mini-btn" data-spotify-cmd="pause">Pause</button>
+              <button type="button" class="mini-btn" data-spotify-cmd="next">Next</button>
+            </div>
+            <div id="spotify-user-playlists" class="quick-chips"></div>
+          </details>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Mobile Bottom App Bar (visible on phones/small tablets) -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Study sections">
+    <button type="button" class="mobile-nav-btn active" data-mobile-tab="solver">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+      </svg>
+      <span>AI Solver</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-tab="timer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13" r="8"/>
+        <path d="M12 9v4l2 2M9 3h6"/>
+      </svg>
+      <span>Timer <strong id="mobile-nav-timer" class="mobile-nav-badge">25:00</strong></span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-tab="media">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+      <span>Music &amp; Video</span>
+    </button>
+  </nav>
+
+  <!-- Floating Compact Timer Pill (visible in Zen Mode or Fullscreen Overlay) -->
+  <div id="floating-timer-pill" class="floating-timer-pill hidden">
+    <span id="floating-timer-text">25:00</span>
+    <button id="btn-floating-toggle" class="mini-btn">Pause</button>
+    <button id="btn-exit-zen" class="ghost-btn">Show Panels</button>
+  </div>
+
+  <!-- Background Customizer Modal -->
+  <div id="bg-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bg-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="bg-modal-title">Study Background</h2>
+        <button class="close-modal-btn" data-close-modal="bg-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="bg-preset-grid" id="bg-preset-grid">
+        <button class="bg-swatch active" data-bg="paper">
+          <span class="swatch-preview swatch-paper"></span>
+          <span>Warm Paper</span>
+        </button>
+        <button class="bg-swatch" data-bg="sage">
+          <span class="swatch-preview swatch-sage"></span>
+          <span>Calm Sage</span>
+        </button>
+        <button class="bg-swatch" data-bg="sky">
+          <span class="swatch-preview swatch-sky"></span>
+          <span>Morning Sky</span>
+        </button>
+        <button class="bg-swatch" data-bg="library">
+          <span class="swatch-preview swatch-library"></span>
+          <span>Soft Library</span>
+        </button>
+        <button class="bg-swatch" data-bg="rainy">
+          <span class="swatch-preview swatch-rainy"></span>
+          <span>Rainy Window</span>
+        </button>
+        <button class="bg-swatch" data-bg="sunset">
+          <span class="swatch-preview swatch-sunset"></span>
+          <span>Warm Desk</span>
+        </button>
+      </div>
+
+      <div class="custom-bg-section">
+        <h3>Add Custom Background</h3>
+        <div class="custom-bg-actions">
+          <label class="primary-btn upload-bg-btn">
+            <input type="file" id="custom-bg-file" accept="image/*" hidden />
+            Upload Image
+          </label>
+          <div class="bg-url-form">
+            <input type="url" id="custom-bg-url" placeholder="Or paste an image URL..." />
+            <button type="button" id="btn-apply-bg-url" class="mini-btn">Apply</button>
+          </div>
+        </div>
+        <div class="bg-sliders">
+          <label>
+            <span>Soft Light Veil (keeps text readable)</span>
+            <input type="range" id="bg-veil-range" min="0" max="85" value="20" />
+          </label>
+          <label>
+            <span>Background Blur</span>
+            <input type="range" id="bg-blur-range" min="0" max="20" value="0" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini AI Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-modal-title">Gemini AI Connection</h2>
+        <button class="close-modal-btn" data-close-modal="settings-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Connect your own <strong>Google Gemini API key</strong> from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> for live AI solutions across every subject and photo doubt. Your key stays strictly in your browser&apos;s local storage.
+      </p>
+      <div class="settings-field">
+        <label for="gemini-api-key">Gemini API Key</label>
+        <div class="key-input-row">
+          <input type="password" id="gemini-api-key" placeholder="AIza... or AQ...." autocomplete="off" />
+          <button type="button" id="btn-toggle-key-vis" class="mini-btn">Show</button>
+          <button type="button" id="btn-test-key" class="mini-btn">Test Key</button>
+        </div>
+        <div id="key-test-feedback" class="key-test-feedback hidden"></div>
+      </div>
+      <div class="settings-field">
+        <label for="gemini-model">Model</label>
+        <select id="gemini-model">
+          <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash (Latest &amp; Smartest)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Ultra-Fast / High Availability)</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legacy Auto-Routed)</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <span class="built-in-note">Without an API key, StudyFlow uses its built-in Smart Study Engine for math equations, formulas, and core concepts.</span>
+        <div class="modal-footer-btns">
+          <button type="button" id="btn-clear-key" class="ghost-btn">Clear Key</button>
+          <button type="button" id="btn-save-settings" class="primary-btn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme & Accent Modal -->
+  <div id="theme-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="theme-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="theme-modal-title">Study Theme &amp; Colors</h2>
+        <button class="close-modal-btn" data-close-modal="theme-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="theme-lock-banner" class="theme-lock-banner">
+        <span id="theme-lock-text">Sign in &amp; activate Pro (₹1 for 7 days) to unlock custom themes &amp; accent colors.</span>
+        <button type="button" id="btn-theme-signin-cta" class="mini-btn">Unlock</button>
+      </div>
+
+      <div id="theme-controls-wrap" class="theme-controls-wrap">
+        <div class="theme-section-label">Surface Theme</div>
+        <div class="theme-grid">
+          <button type="button" class="theme-option-btn active" data-theme="calm-light">
+            <span class="theme-chip-dot" style="background:#faf9f6;border-color:#cbd5e1"></span>
+            <span>Calm Light</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme="warm-cream">
+            <span class="theme-chip-dot" style="background:#f5ecd9;border-color:#d6c3a8"></span>
+            <span>Warm Cream</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme="cool-mint">
+            <span class="theme-chip-dot" style="background:#e6f2ec;border-color:#a6cbb9"></span>
+            <span>Cool Mint</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme="night-desk">
+            <span class="theme-chip-dot" style="background:#0f172a;border-color:#334155"></span>
+            <span>Night Desk</span>
+          </button>
+        </div>
+
+        <div class="theme-section-label">Accent Color</div>
+        <div class="accent-row">
+          <button type="button" class="accent-dot-btn active" data-accent="blue" title="Ocean Blue" style="background:#2b6cb0"></button>
+          <button type="button" class="accent-dot-btn" data-accent="sage" title="Forest Sage" style="background:#2f7a6d"></button>
+          <button type="button" class="accent-dot-btn" data-accent="amber" title="Warm Amber" style="background:#b45309"></button>
+          <button type="button" class="accent-dot-btn" data-accent="indigo" title="Soft Indigo" style="background:#4f46e5"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Sign-In & Profile Modal (Real OTP + Google Sign-In) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="auth-modal-title">Sign In with OTP or Gmail</h2>
+        <button class="close-modal-btn" data-close-modal="auth-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="auth-signed-out-view">
+        <p class="modal-desc">
+          Sign in with your <strong>Gmail / Google account</strong> or a <strong>6-digit Email OTP</strong> to save your study profile and activate your ₹1 7-day offer.
+        </p>
+
+        <!-- Real Google Sign-In Section -->
+        <div id="google-signin-section" class="google-signin-section">
+          <div id="google-btn-slot"></div>
+          <div id="google-setup-hint" class="google-setup-hint hidden">
+            To enable 1-tap <strong>Continue with Gmail</strong>, add <code>GOOGLE_CLIENT_ID</code> in <code>.env</code>. You can use Email OTP below right now.
+          </div>
+        </div>
+
+        <div class="auth-or-divider"><span>OR SIGN IN WITH EMAIL OTP</span></div>
+
+        <!-- Step 1: Request OTP -->
+        <form id="otp-request-form">
+          <div class="settings-field">
+            <label for="otp-email">Gmail / Email Address</label>
+            <input type="email" id="otp-email" placeholder="you@gmail.com" required />
+          </div>
+          <div class="settings-field">
+            <label for="otp-name">Your Name <span style="font-weight:400;color:var(--text-muted)">(optional if already signed up)</span></label>
+            <input type="text" id="otp-name" placeholder="Enter your name" />
+          </div>
+          <button type="submit" id="btn-request-otp" class="primary-btn full-width-btn">Send 6-Digit OTP</button>
+        </form>
+
+        <!-- Step 2: Verify OTP -->
+        <form id="otp-verify-form" class="hidden">
+          <p class="otp-sent-note" id="otp-sent-note"></p>
+          <div id="otp-dev-banner" class="key-test-feedback ok hidden"></div>
+          <div class="settings-field">
+            <label for="otp-code">Enter 6-Digit OTP</label>
+            <input type="text" id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required />
+          </div>
+          <div class="auth-actions-row">
+            <button type="button" id="btn-otp-back" class="ghost-btn">Change Email</button>
+            <button type="button" id="btn-otp-resend" class="mini-btn">Resend OTP</button>
+            <button type="submit" id="btn-verify-otp" class="primary-btn">Verify &amp; Sign In</button>
+          </div>
+        </form>
+
+        <div id="auth-feedback" class="key-test-feedback hidden"></div>
+      </div>
+
+      <div id="auth-signed-in-view" class="hidden">
+        <div class="profile-summary-card">
+          <div>
+            <div id="profile-user-name" class="profile-user-name">Student</div>
+            <div id="profile-user-email" class="profile-user-email">student@gmail.com</div>
+            <div id="profile-plan-meta" class="profile-plan-meta">Free Plan</div>
+          </div>
+          <span id="profile-plan-badge" class="profile-unlocked-pill">Free</span>
+        </div>
+        <div class="modal-footer-btns">
+          <button type="button" id="btn-profile-upgrade" class="mini-btn">Plans &amp; ₹1 Offer</button>
+          <button type="button" id="btn-sign-out" class="ghost-btn">Sign Out</button>
+          <button type="button" class="primary-btn" data-close-modal="auth-modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Plans Modal (₹1 7-Day One-Time Offer & ₹50/mo Pro) -->
+  <div id="plans-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plans-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h2 id="plans-modal-title">StudyFlow Pro Plans</h2>
+        <button class="close-modal-btn" data-close-modal="plans-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc" id="plans-mode-note">
+        Unlock unlimited AI doubts, PDF &amp; photo solving, custom themes, and saved Spotify playlists.
+      </p>
+
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">₹0 <span>forever</span></div>
+          <ul class="plan-features">
+            <li>All 5 watch dials &amp; timer</li>
+            <li>Rain, 40Hz focus &amp; YouTube/Spotify</li>
+            <li>3 AI questions per day</li>
+          </ul>
+          <button type="button" class="ghost-btn full-width-btn" disabled>Included</button>
+        </div>
+
+        <div class="plan-card plan-card-featured">
+          <span class="plan-badge-tag">ONE-TIME OFFER</span>
+          <div class="plan-name">7-Day Starter Trial</div>
+          <div class="plan-price">₹1 <span>for 7 days</span></div>
+          <ul class="plan-features">
+            <li>Unlimited AI doubts (all levels)</li>
+            <li>PDF &amp; photo question solver</li>
+            <li>Custom themes &amp; saved Spotify</li>
+          </ul>
+          <button type="button" id="btn-buy-trial" class="primary-btn full-width-btn">Claim ₹1 for 7 Days</button>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-name">Monthly Pro</div>
+          <div class="plan-price">₹50 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>Full 30 days Pro access</li>
+            <li>Unlimited AI + PDF &amp; photo doubts</li>
+            <li>All themes &amp; accent colors</li>
+          </ul>
+          <button type="button" id="btn-buy-monthly" class="primary-btn full-width-btn">Subscribe ₹50/mo</button>
+        </div>
+      </div>
+
+      <div id="plans-feedback" class="key-test-feedback hidden"></div>
+    </div>
+  </div>
+
+  <!-- Google Sign-In & Razorpay Checkout SDKs -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async defer></script>
+
+  <!-- Scripts -->
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/account.js"></script>
+  <script defer src="js/ai-solver.js"></script>
+  <script defer src="js/timer-dials.js"></script>
+  <script defer src="js/audio-studio.js"></script>
+  <script defer src="js/backgrounds.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
